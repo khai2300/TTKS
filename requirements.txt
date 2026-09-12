@@ -1,0 +1,4 @@
+pypdf==6.16.2
+PyMuPDF==1.28.2
+rapidocr-onnxruntime==1.2.3
+python-docx==1.2.0

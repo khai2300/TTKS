@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Văn Bản AI | Tư vấn học vụ</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <section class="auth-screen" id="auth-screen" hidden>
+      <form class="auth-card" id="auth-form">
+        <p class="eyebrow">Văn Bản AI</p><h1>Đăng nhập hệ thống</h1>
+        <p id="auth-message">Đăng nhập để tra cứu tài liệu. Tài khoản Admin có thêm quyền quản trị.</p>
+        <label for="auth-username">Tên tài khoản</label><input id="auth-username" required autocomplete="username" />
+        <label for="auth-password">Mật khẩu</label><input id="auth-password" type="password" required autocomplete="current-password" />
+        <button type="submit" id="auth-submit">Đăng nhập</button>
+        <button type="button" class="link-button" id="register-toggle">Tạo tài khoản người dùng</button>
+      </form>
+    </section>
+
+    <div class="browser-shell">
+      <div class="browser-bar">
+        <div class="browser-controls" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <div class="browser-address">localhost:3000</div>
+        <div class="browser-icons" aria-hidden="true">
+          <span>★</span>
+          <span>◫</span>
+          <span>⋮</span>
+        </div>
+      </div>
+
+      <h1 class="page-title">HỆ THỐNG TRI THỨC NHÂN TẠO TƯ VẤN VĂN BẢN (RAG Chatbot)</h1>
+
+      <main class="app-shell">
+        <aside class="sidebar">
+          <div class="sidebar-card panel-large">
+            <div class="panel-header">
+              <span class="panel-title">Quản lý Tài liệu Tri thức</span>
+              <span class="panel-menu">☰</span>
+            </div>
+
+            <label class="upload-action" id="upload-dropzone" for="upload-input">
+              <span class="upload-icon">⇧</span>
+              <span>Tải lên tài liệu (TXT, PDF, DOCX)</span>
+            </label>
+            <input id="upload-input" type="file" accept=".txt,.pdf,.docx,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+            <input id="convert-input" type="file" accept="application/pdf,.pdf" hidden />
+
+            <div class="doc-item ok">
+              <span class="check-mark">✓</span>
+              <span><strong id="document-count">0</strong> tài liệu • <span id="chunk-count">0 đoạn văn</span></span>
+            </div>
+            <button class="secondary-button document-list-button" id="show-documents-button" type="button">Xem file đã tải</button>
+
+            <button class="secondary-button" id="rebuild-button" type="button" style="width:100%; margin-top:12px;">Cập nhật tài liệu</button>
+            <button class="secondary-button" id="convert-button" type="button" style="width:100%; margin-top:8px;">Chuyển PDF sang Word</button>
+
+            <section class="admin-documents" id="admin-documents" hidden>
+              <p class="eyebrow">Quản trị tài liệu</p>
+              <div id="document-list"></div>
+            </section>
+          </div>
+
+          <div class="sidebar-card rag-card">
+            <div class="card-heading">Kiến trúc RAG</div>
+            <div class="rag-flow">
+              <div class="flow-box">1. Document<br />Loading</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box">2. Chunking &amp;<br />Embedding</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box embed-box">3. Vector DB</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box">4. Retrieval &amp;<br />Generation</div>
+            </div>
+          </div>
+
+          <div class="status-card">
+            <div class="status-led"></div>
+            <div>
+              <div class="status-line">Đang chạy Offline</div>
+              <div class="status-meta">RAM: 4.1 GB / LLM: Llama-3-8B</div>
+            </div>
+          </div>
+        </aside>
+
+        <section class="workspace">
+          <div class="chat-header">
+            <span>Chat với Chuyên gia Pháp lý AI</span>
+            <div class="header-actions">
+              <span id="current-user" class="current-user"></span>
+              <span class="status" id="status-indicator"><i></i> Sẵn sàng</span>
+              <button class="logout-button" id="logout-button" type="button">Đăng xuất</button>
+            </div>
+          </div>
+
+          <div class="conversation" id="conversation" aria-live="polite">
+            <article class="message assistant-message welcome-message">
+              <div class="avatar">AI</div>
+              <div class="message-content">
+                <p>Mức trợ cấp thất nghiệp tối đa là bao nhiêu?</p>
+                <div class="suggestions">
+                  <button type="button" data-question="Điều kiện để được tốt nghiệp là gì?">Điều kiện tốt nghiệp</button>
+                  <button type="button" data-question="Thủ tục bảo lưu kết quả học tập?">Thủ tục bảo lưu</button>
+                  <button type="button" data-question="Cần làm gì khi muốn phúc khảo điểm?">Phúc khảo điểm</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="chat-composer-wrap">
+            <div class="source-panel" id="source-panel" hidden>
+              <div class="panel-heading"><div><p class="eyebrow">Bằng chứng RAG</p><h2>Nguồn tham khảo</h2></div><span id="source-count">0 nguồn</span></div>
+              <div class="source-list" id="source-list"><p class="empty-state">Các đoạn văn liên quan sẽ hiện ở đây sau khi bạn đặt câu hỏi.</p></div>
+            </div>
+
+            <form class="composer" id="question-form">
+              <label class="sr-only" for="question">Nhập câu hỏi</label>
+              <textarea id="question" rows="1" maxlength="800" placeholder="Nhập câu hỏi tối đa..." required></textarea>
+              <button class="send-button" type="submit" aria-label="Gửi câu hỏi">Gửi</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <section class="preview-modal" id="preview-modal" hidden>
+      <div class="preview-dialog" role="dialog" aria-modal="true" aria-labelledby="preview-title">
+        <div class="preview-header"><h2 id="preview-title">Xem tài liệu</h2><button type="button" id="close-preview">Đóng</button></div>
+        <div class="preview-content" id="preview-content"></div>
+      </div>
+    </section>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
